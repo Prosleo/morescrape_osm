@@ -148,7 +148,18 @@ def main():
         df = process_data(elements)
 
         if not df.empty:
-            output_filename = unique_name()
+            output_subdir = "output_data"
+
+            # Checks for subdirectory/makes it
+            if not os.path.exists(output_subdir):
+                os.makedirs(output_subdir)
+                print(f"Created subdirectory: {output_subdir}")
+
+            base_output_path = os.path.join(output_subdir, "leads.xlsx")
+
+            # Can you guess? makes a unique filename when file already there
+            output_filename = unique_name(base_output_path)
+
             try:
                 df.to_excel(output_filename, index=False, engine="openpyxl")
                 print(f"Data successfully exported to {output_filename}")
