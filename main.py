@@ -1,23 +1,26 @@
 # pip install requests pandas openpyxl
 
+import argparse
+import os
+
 import pandas as pd
 import requests
 
 
-def get_osm_data(bbox):
+def data_osm(bbox):
     """
     get data from OSM uses overpass API.
 
-    Args:
-        bbox (dict): A dictionary containing the bounding box coordinates
+    needs:
+        bbox (dict): contains bounding box coordinates for POI (fortnite reference)
                      (south, west, north, east).
 
-    Returns:
-        list: A list of business data dictionaries, or None if an error occurs.
+    outputs:
+        list: A list of business data.
     """
     south, west, north, east = bbox["south"], bbox["west"], bbox["north"], bbox["east"]
-    # Overpass querry to actually find the fucking tings without the fuckin sites
-    # Optimized query to prevent 504 Timeouts. Yes fine i used fucking ai to make this whole part im not a neek
+    # Overpass querry to actually find the spots without the sites
+    # Optimized query to prevent 504 Timeouts.
     query = f"""
     [out:json][timeout:90];
     (
@@ -27,8 +30,7 @@ def get_osm_data(bbox):
         out center;
         """
 
-    # Some AI generated code magic here type shi
-
+    # Not my code
     overpass_url = "https://overpass-api.de/api/interpreter"
 
     headers = {
@@ -47,20 +49,23 @@ def get_osm_data(bbox):
         return None
 
 
+# Not my code
+
+
 def process_data(elements):
     """
-    Processes the raw OSM data to extract relevant business information.
+    Processes the OSM data to extract needed business info.
 
-    Args:
-        elements (list): A list of OSM elements.
+    needs:
+        elements (list): OSM elements.
 
-    Returns:
-        pandas.DataFrame: A DataFrame containing cleaned business data.
+    outputs:
+        pandas.DataFrame: DataFrame contains business data.
     """
     businesses = []
     for elem in elements:
         if "tags" in elem and elem["tags"].get("name"):
-            # Fucking filter for buiseness without a website AURA IM MAKING FUCKING LEADDSSSS
+            # filter for buiseness without a website
             if "website" not in elem["tags"]:
                 name = elem["tags"]["name"]
                 # Address might be in 'addr:housenumber', 'addr:street', 'addr:postcode'
@@ -68,7 +73,7 @@ def process_data(elements):
                 housenumber = elem["tags"].get("addr:housenumber", "")
                 postcode = elem["tags"].get("addr:postcode", "")
 
-                # Combine the fucking adress parts if i can on a big man ting
+                # Combine the adress parts if i can
                 full_address = f"{housenumber} {address}".strip()
 
                 category = elem["tags"].get("amenity", elem["tags"].get("shop", ""))
@@ -83,27 +88,67 @@ def process_data(elements):
                 )
 
     df = pd.DataFrame(businesses)
-    # DOUBLE FILTER FOR SPOTS WITHOUT NAMES WHAT THE FLICK WHY DONT THEY GOT NAMES
+    # DOUBLE FILTER FOR SPOTS WITHOUT NAMES
     df = df[df["Business Name"].notna()]
     return df
 
 
+def unique_name(base_filename="leads.xlsx"):
+
+    # makes unique filename through appending number cuz i dont want it to overwrite other stuff.
+
+    if not os.path.exists(base_filename):
+        return base_filename
+
+    base, ext = os.path.splitext(base_filename)
+    counter = 1
+    while True:
+        new_filename = f"{base}{counter}{ext}"
+        if not os.path.exists(new_filename):
+            return new_filename
+        counter += 1
+
+
 def main():
     """
-    Main function to orchestrate data extraction and saving to Excel.
+    Main function to do data extraction and saving to Excel.
     """
-    # Bounding Box for the actual scraping area cuz im not tryna scrape the world thats gon be like a Petabyte of data
-    bbox = {"south": 51.4583, "west": -0.1818, "north": 51.5208, "east": -0.0953}
 
+    parser = argparse.ArgumentParser(
+        description="Extract local business data from OpenStreetMap."
+    )
+    parser.add_argument(
+        "--south", type=float, help="South coordinate of the bounding box."
+    )
+    parser.add_argument(
+        "--west", type=float, help="West coordinate of the bounding box."
+    )
+    parser.add_argument(
+        "--north", type=float, help="North coordinate of the bounding box."
+    )
+    parser.add_argument(
+        "--east", type=float, help="East coordinate of the bounding box."
+    )
+
+    # Parse the arguments FIRST
+    args = parser.parse_args()
+
+    # Bounding Box for the actual scraping area cuz im not tryna scrape the world thats gon be like a Petabyte of data
+    bbox = {
+        "south": args.south if args.south is not None else 51.4583,
+        "west": args.west if args.west is not None else -0.1818,
+        "north": args.north if args.north is not None else 51.5208,
+        "east": args.east if args.east is not None else -0.0953,
+    }
     print("Fetching OSM Data...")
-    elements = get_osm_data(bbox)
+    elements = data_osm(bbox)
 
     if elements:
         print("Processing data...")
         df = process_data(elements)
 
         if not df.empty:
-            output_filename = "leads.xlsx"
+            output_filename = unique_name()
             try:
                 df.to_excel(output_filename, index=False, engine="openpyxl")
                 print(f"Data successfully exported to {output_filename}")
