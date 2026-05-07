@@ -2,8 +2,8 @@ Morescrape_OSM
 ==============
 Uses Overpass to scrape OSM for places that lack a website.
 
-<img width="594" height="342" alt="image" src="https://github.com/user-attachments/assets/4f8be76d-e1b3-40a6-90ab-ff763c3c40ab" />
-outdated image, shows tkinter GUI
+<img width="643" height="492" alt="image" src="https://github.com/user-attachments/assets/2f3fdbc4-e947-4dfe-a37b-bfd49dbc924d" />
+
 
 ## Prerequisites:
 ```
@@ -12,7 +12,7 @@ pip install requests pandas openpyxl
 All the needed python libraries for main.py
 
 ```
-pip install kivy pillow pygame
+pip install kivy pillow
 ```
 All the needed python libraries for gui.py
 
@@ -27,5 +27,4 @@ those with websites or lacking name are filtered out.
 
 ~~Will add tkinter gui as seen in screenshot soon~~
 ~~Im really bad at tkinter and UI so will take a while~~
-Working on Kivy GUI, Much simpler to write in. Added first version so use that for now.
-The GUI crashes if you pass empty data, this is a known issue but i cba to fix it right now.
+Kivy GUI Complete! Works fine! In theory should work PERFECT! have not tested much!
