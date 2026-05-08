@@ -1,4 +1,5 @@
 import os
+import webbrowser
 
 # Importing Kivy modules
 from kivy.app import App
@@ -14,6 +15,7 @@ from kivy.uix.textinput import TextInput
 # This is to pass things along to my scraper
 from main import run_complete_scraping
 
+webbrowser.open("https://bboxfinder.com")
 
 class BboxCollection(GridLayout):
     def __init__(self, **kwargs):
