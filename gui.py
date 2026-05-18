@@ -4,6 +4,7 @@ import webbrowser
 # Importing Kivy modules
 from kivy.app import App
 from kivy.uix.button import Button
+from kivy.core.window import Window
 
 # GridLayout for the main layout since i dont know anything else
 from kivy.uix.gridlayout import GridLayout
@@ -99,6 +100,7 @@ class BboxCollection(GridLayout):
 # Main app class
 class MyApp(App):
     def build(self):
+        Window.set_title("MoreScrape OSM - GUI")  # Capital W, no need to define separately
         return BboxCollection()
 
 
