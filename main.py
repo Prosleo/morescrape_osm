@@ -88,7 +88,7 @@ def process_data(elements):
                 )
 
     df = pd.DataFrame(businesses)
-    # DOUBLE FILTER FOR SPOTS WITHOUT NAMES
+    # no name filter
     df = df[df["Business Name"].notna()]
     return df
 
